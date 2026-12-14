@@ -23,7 +23,7 @@ object Engine {
             .forEach { run(app, it, Catalog.def(type)?.title ?: type) }
     }
 
-    fun run(context: Context, routine: Routine, source: String = "Manual") {
+    fun run(context: Context, routine: Routine, source: String = "Manual", onDone: ((RunLog) -> Unit)? = null) {
         val app = context.applicationContext
         scope.launch {
             val failures = mutableListOf<String>()
@@ -34,12 +34,12 @@ object Engine {
                     failures += "${Catalog.def(step.type)?.title ?: step.type}: ${it.message ?: it.javaClass.simpleName}"
                 }
             }
-            Store.log(
-                RunLog(
-                    System.currentTimeMillis(), routine.name, source, failures.isEmpty(),
-                    if (failures.isEmpty()) "${routine.actions.size} action(s) completed" else failures.joinToString("; "),
-                ),
+            val entry = RunLog(
+                System.currentTimeMillis(), routine.name, source, failures.isEmpty(),
+                if (failures.isEmpty()) "${routine.actions.size} action(s) completed" else failures.joinToString("; "),
             )
+            Store.log(entry)
+            onDone?.invoke(entry)
         }
     }
 

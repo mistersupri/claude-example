@@ -55,7 +55,7 @@ fun AppRoot() {
             initial = initial, granted = granted,
             onSave = { persist(it); editingId = null },
             onDelete = { Store.delete(it.id); Setup.sync(ctx); editingId = null },
-            onRun = { persist(it); Engine.run(ctx, it, "Manual") ; Toast.makeText(ctx, "Running “${it.name}”", Toast.LENGTH_SHORT).show() },
+            onRun = { persist(it); runNow(ctx, it) },
             onNeedPermissions = { persist(initial); editingId = null; tab = 1 },
             modifier = Modifier.statusBarsPadding().navigationBarsPadding(),
         )
@@ -81,7 +81,7 @@ fun AppRoot() {
             0 -> HomeScreen(
                 routines, granted,
                 onOpen = { editingId = it.id },
-                onRun = { Engine.run(ctx, it, "Manual"); Toast.makeText(ctx, "Running “${it.name}”", Toast.LENGTH_SHORT).show() },
+                onRun = { runNow(ctx, it) },
                 onToggle = { persist(it.copy(enabled = !it.enabled)) },
                 onNew = { editingId = UUID.randomUUID().toString() },
                 modifier = m,
@@ -90,4 +90,10 @@ fun AppRoot() {
             else -> ActivityScreen(logs, { Store.clearLogs() }, m)
         }
     }
+}
+
+/** Runs a routine from the UI and tells the user if any action failed (instead of failing silently). */
+private fun runNow(ctx: android.content.Context, r: Routine) {
+    Toast.makeText(ctx, "Running “${r.name}”", Toast.LENGTH_SHORT).show()
+    Engine.run(ctx, r, "Manual") { log -> if (!log.ok) Toast.makeText(ctx, log.detail, Toast.LENGTH_LONG).show() }
 }

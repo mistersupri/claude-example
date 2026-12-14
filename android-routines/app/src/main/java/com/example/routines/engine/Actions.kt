@@ -66,10 +66,7 @@ object Actions {
             "settings" -> openSettings(ctx, str("page"))
             "gemini_open" -> openGemini(ctx)
             "gemini_ask" -> askGemini(ctx, str("prompt"), str("send") != "no")
-            "assistant" -> {
-                val i = Intent(Intent.ACTION_VOICE_COMMAND)
-                if (i.resolveActivity(ctx.packageManager) == null) start(ctx, Intent(Intent.ACTION_ASSIST)) else start(ctx, i)
-            }
+            "assistant" -> assistant(ctx)
             "global" -> global(str("what"))
             "media" -> media(ctx, str("cmd"))
             "notify" -> notify(ctx, str("title"), str("text"))
@@ -201,6 +198,19 @@ object Actions {
     private fun openGemini(ctx: Context) {
         val i = ctx.packageManager.getLaunchIntentForPackage(GEMINI_PKG)
         start(ctx, i ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://gemini.google.com/app")))
+    }
+
+    /**
+     * Opens the default digital assistant overlay (Gemini's "Ask Gemini" bar with mic / Live) the same way
+     * the power-button long-press does. Tries the assist intents in order of fidelity.
+     * Gemini must be selected under Settings > Apps > Default apps > Digital assistant app.
+     */
+    private fun assistant(ctx: Context) {
+        val attempts = listOf(Intent.ACTION_ASSIST, "android.intent.action.VOICE_ASSIST", Intent.ACTION_VOICE_COMMAND, Intent.ACTION_SEARCH_LONG_PRESS)
+        for (action in attempts) {
+            try { start(ctx, Intent(action)); return } catch (_: Exception) { /* try next */ }
+        }
+        error("No assistant handled the request. Set Gemini as the digital assistant app in Settings")
     }
 
     private suspend fun askGemini(ctx: Context, prompt: String, autoSend: Boolean) {
