@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Routines</string>
+    <string name="accessibility_desc">Lets Routines detect which app is open, press Home/Back/Recents, lock the screen, take screenshots, force‑stop apps and tap buttons in other apps as part of your routines. It never reads or stores screen content.</string>
+</resources>
