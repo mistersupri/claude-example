@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       # ubuntu-latest already ships the Android SDK (ANDROID_HOME); just add what we need.
       - name: Install SDK platform

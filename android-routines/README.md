@@ -39,7 +39,7 @@ echo "sdk.dir=/path/to/android-sdk" > local.properties   # needs platforms;andro
 ./gradlew :app:assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:recordPaparazziDebug   # re-render screenshots (JVM, no emulator) into app/src/test/snapshots
 ```
-Requires JDK 17+. minSdk 28, targetSdk 35.
+Requires JDK 21+. minSdk 28, targetSdk 35.
 
 ## Platform limits worth knowing
 * Android 10+ doesn't let apps toggle Wi‑Fi/Bluetooth/airplane directly; those actions open the system panel.
